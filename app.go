@@ -10,5 +10,7 @@ func main() {
 	// delivery.FertilizerPrices()
 	// delivery.Plant()
 	// delivery.FertilizerTransaction()
-	delivery.TotalSales()
+	// delivery.TotalSales()
+
+	delivery.NewServer().Run()
 }

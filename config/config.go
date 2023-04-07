@@ -7,23 +7,35 @@ import (
 	"github.com/joho/godotenv"
 )
 
+type ApiConfig struct {
+	ApiPort string
+	ApiHost string
+}
+
 type DbConfig struct {
 	Host     string
 	Port     string
 	Name     string
 	User     string
 	Password string
-	Env      string
+}
+
+type FileConfig struct {
+	UploadPath string
+	Env string
+	LogPath string
 }
 
 type Config struct {
 	DbConfig
+	ApiConfig
+	FileConfig
 }
 
 func (c *Config) ReadConfigFile() error {
 	err := godotenv.Load(".env")
 	if err != nil {
-		return errors.New("Failed to load env file")
+		return errors.New("failed to load .env file")
 	}
 
 	c.DbConfig = DbConfig{
@@ -32,10 +44,19 @@ func (c *Config) ReadConfigFile() error {
 		Name:     os.Getenv("DB_NAME"),
 		User:     os.Getenv("DB_USER"),
 		Password: os.Getenv("DB_PASSWORD"),
-		Env:      os.Getenv("ENV"),
 	}
 
-	if c.DbConfig.Host == "" || c.DbConfig.Port == "" || c.DbConfig.Name == "" || c.DbConfig.User == "" || c.DbConfig.Password == "" || c.DbConfig.Env == "" {
+	c.ApiConfig = ApiConfig{
+		ApiHost: os.Getenv("API_HOST"),
+		ApiPort: os.Getenv("API_PORT"),
+	}
+
+	c.FileConfig = FileConfig{
+		Env: os.Getenv("ENV"),
+		LogPath: os.Getenv("LOG_PATH"),
+	}
+
+	if c.DbConfig.Host == "" || c.DbConfig.Port == "" || c.DbConfig.Name == "" || c.DbConfig.User == "" || c.DbConfig.Password == "" || c.FileConfig.Env == "" || c.ApiConfig.ApiHost == "" || c.ApiConfig.ApiPort == "" || c.FileConfig.LogPath == "" {
 		return errors.New("missing required env variables")
 	}
 	return nil
@@ -47,6 +68,5 @@ func NewConfig() (*Config, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	return cfg, nil
 }
