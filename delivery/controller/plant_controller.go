@@ -5,56 +5,56 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"indira.live/delivery/api"
-	"indira.live/model"
-	"indira.live/model/dto"
-	"indira.live/usecase"
+	"github.com/indirapravianti/delivery/api"
+	"github.com/indirapravianti/model"
+	"github.com/indirapravianti/model/dto"
+	"github.com/indirapravianti/usecase"
 )
 
-type CustomerController struct {
+type PlantController struct {
 	router  *gin.Engine
-	usecase usecase.CustomerUseCase
+	usecase usecase.PlantUseCase
 	api.BaseApi
 }
 
-func (ct *CustomerController) createHandler(c *gin.Context) {
-	var payload model.Customer
+func (p *PlantController) createHandler(c *gin.Context) {
+	var payload model.Plant
 
-	if err := ct.ParseRequestBody(c, &payload); err != nil {
-		ct.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
+	if err := p.ParseRequestBody(c, &payload); err != nil {
+		p.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := ct.usecase.SaveData(&payload); err != nil {
-		ct.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+	if err := p.usecase.SaveData(&payload); err != nil {
+		p.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	ct.NewSuccessSingleResponse(c, payload, "ok")
+	p.NewSuccessSingleResponse(c, payload, "ok")
 }
 
-func (ct *CustomerController) updateHandler(c *gin.Context) {
-	var payload model.Customer
-	if err := ct.ParseRequestBody(c, &payload); err != nil {
-		ct.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
+func (p *PlantController) updateHandler(c *gin.Context) {
+	var payload model.Plant
+	if err := p.ParseRequestBody(c, &payload); err != nil {
+		p.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
 	}
 
-	if err := ct.usecase.SaveData(&payload); err != nil {
-		ct.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+	if err := p.usecase.SaveData(&payload); err != nil {
+		p.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 	}
 
-	ct.NewSuccessSingleResponse(c, payload, "ok")
+	p.NewSuccessSingleResponse(c, payload, "ok")
 }
 
-func (ct *CustomerController) listHandler(c *gin.Context) {
+func (p *PlantController) listHandler(c *gin.Context) {
 	page, err := strconv.Atoi(c.DefaultQuery("page", "1"))
 	if err != nil {
-		ct.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid page number")
+		p.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid page number")
 		return
 	}
 
 	limit, err := strconv.Atoi(c.DefaultQuery("limit", "20"))
 	if err != nil {
-		ct.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid limit number")
+		p.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid limit number")
 		return
 	}
 
@@ -70,63 +70,63 @@ func (ct *CustomerController) listHandler(c *gin.Context) {
 			Limit: limit,
 		},
 	}
-	customers, paging, err := ct.usecase.Paging(requestQueryParams)
+	customers, paging, err := p.usecase.Paging(requestQueryParams)
 
 	if err != nil {
-		ct.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+		p.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 
 	var customerInterface []interface{}
-	for _, ct := range customers {
-		customerInterface = append(customerInterface, ct)
+	for _, p := range customers {
+		customerInterface = append(customerInterface, p)
 	}
 
-	ct.NewSuccessPagedResponse(c, customerInterface, "ok", paging)
+	p.NewSuccessPagedResponse(c, customerInterface, "ok", paging)
 }
 
-func (ct *CustomerController) getHandler(c *gin.Context) {
+func (p *PlantController) getHandler(c *gin.Context) {
 	id := c.Param("id")
-	brand, err := ct.usecase.FindById(id)
+	brand, err := p.usecase.FindById(id)
 	if err != nil {
-		ct.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
+		p.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
 		return
 	}
 
-	ct.NewSuccessSingleResponse(c, brand, "ok")
+	p.NewSuccessSingleResponse(c, brand, "ok")
 
 }
 
-func (ct *CustomerController) deleteHandler(c *gin.Context) {
+func (p *PlantController) deleteHandler(c *gin.Context) {
 	id := c.Param("id")
-	err := ct.usecase.DeleteData(id)
+	err := p.usecase.DeleteData(id)
 	if err != nil {
-		ct.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+		p.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 	}
 	c.String(http.StatusNoContent, "")
 }
 
-func (ct *CustomerController) searchHandler(c *gin.Context) {
+func (p *PlantController) searchHandler(c *gin.Context) {
 	name := c.Query("first_name")
 	filter := map[string]interface{}{"first_name": name}
-	customers, err := ct.usecase.SearchBy(filter)
+	customers, err := p.usecase.SearchBy(filter)
 	if err != nil {
-		ct.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
+		p.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
 		return
 	}
-	ct.NewSuccessSingleResponse(c, customers, "ok")
+	p.NewSuccessSingleResponse(c, customers, "ok")
 }
 
-func NewCustomerController(r *gin.Engine, usecase usecase.CustomerUseCase) *CustomerController {
-	uc := &CustomerController{
+func NewPlantController(r *gin.Engine, usecase usecase.PlantUseCase) *PlantController {
+	uc := &PlantController{
 		router:  r,
 		usecase: usecase,
 	}
-	r.POST("/customers", uc.createHandler)
-	r.GET("/customers", uc.listHandler)
-	r.GET("/customers/:id", uc.getHandler)
-	r.PUT("/customers", uc.updateHandler)
-	r.DELETE("/customers/:id", uc.deleteHandler)
-	r.GET("/customers/search", uc.searchHandler)
+	r.POST("/plants", uc.createHandler)
+	r.GET("/plants", uc.listHandler)
+	r.GET("/plants/:id", uc.getHandler)
+	r.PUT("/plants", uc.updateHandler)
+	r.DELETE("/plants/:id", uc.deleteHandler)
+	r.GET("/plants/search", uc.searchHandler)
 	return uc
 }

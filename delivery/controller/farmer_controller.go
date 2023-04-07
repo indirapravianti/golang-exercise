@@ -5,132 +5,132 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/indirapravianti/delivery/api"
+	"github.com/indirapravianti/model"
+	"github.com/indirapravianti/model/dto"
+	"github.com/indirapravianti/usecase"
 )
 
-type BrandController struct {
+type FarmerController struct {
 	router  *gin.Engine
-	usecase usecase.BrandUseCase
+	usecase usecase.FarmerUseCase
 	api.BaseApi
 }
 
-func (b *BrandController) createHandler(c *gin.Context) {
-	var payload model.Brand
+func (f *FarmerController) createHandler(c *gin.Context) {
+	var payload model.Farmer
 
-	if err := b.ParseRequestBody(c, &payload); err != nil {
-		b.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
+	if err := f.ParseRequestBody(c, &payload); err != nil {
+		f.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := b.usecase.SaveData(&payload); err != nil {
-		b.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+	if err := f.usecase.SaveData(&payload); err != nil {
+		f.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	b.NewSuccessSingleResponse(c, payload, "ok")
+	f.NewSuccessSingleResponse(c, payload, "ok")
 }
 
-func (b *BrandController) updateHandler(c *gin.Context) {
-	var payload model.Brand
-	// if err := c.ShouldBind(&payload); err != nil {
-	if err := b.ParseRequestBody(c, &payload); err != nil {
-		// abort with status does not need any return
-		b.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
+func (f *FarmerController) updateHandler(c *gin.Context) {
+	var payload model.Farmer
+	if err := f.ParseRequestBody(c, &payload); err != nil {
+		f.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
 	}
 
-	if err := b.usecase.SaveData(&payload); err != nil {
-		b.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+	if err := f.usecase.SaveData(&payload); err != nil {
+		f.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 	}
 
-	b.NewSuccessSingleResponse(c, payload, "ok")
+	f.NewSuccessSingleResponse(c, payload, "ok")
 }
 
-func (b *BrandController) listHandler(c *gin.Context) {
-	page, err := strconv.Atoi(c.Query("page")) 
+func (f *FarmerController) listHandler(c *gin.Context) {
+	page, err := strconv.Atoi(c.Query("page"))
 	if err != nil {
-		b.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid page number")
+		f.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid page number")
 		return
 	}
 
 	limit, err := strconv.Atoi(c.Query("limit"))
 	if err != nil {
-		b.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid limit number")
+		f.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid limit number")
 		return
 	}
 
 	order := c.Query("order")
 	sort := c.Query("sort")
 	requestQueryParams := dto.RequestQueryParams{
-		QueryParams:     dto.QueryParams{
+		QueryParams: dto.QueryParams{
 			Order: order,
 			Sort:  sort,
 		},
 		PaginationParam: dto.PaginationParam{
-			Page:   page,
-			Limit:  limit,
+			Page:  page,
+			Limit: limit,
 		},
 	}
-	brands, paging, err := b.usecase.Paging(requestQueryParams)
-
+	brands, paging, err := f.usecase.Paging(requestQueryParams)
 
 	// check if there's an error during saving (500) server's fault
 	if err != nil {
 		// c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error:": err.Error()})
 		// response.SendErrorResponse(c, http.StatusInternalServerError, err.Error())
-		b.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+		f.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 
 	var brandInterface []interface{}
-	for _, b := range brands {
-		brandInterface = append(brandInterface, b)
+	for _, f := range brands {
+		brandInterface = append(brandInterface, f)
 	}
 
-	b.NewSuccessPagedResponse(c, brandInterface, "ok", paging)
+	f.NewSuccessPagedResponse(c, brandInterface, "ok", paging)
 }
 
-func (b *BrandController) getHandler(c *gin.Context) {
+func (f *FarmerController) getHandler(c *gin.Context) {
 	id := c.Param("id")
-	brand, err := b.usecase.FindById(id)
+	brand, err := f.usecase.FindById(id)
 	if err != nil {
 		// response.SendErrorResponse(c, http.StatusNotFound, err.Error())
-		b.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
+		f.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
 		return
 	}
 
-	b.NewSuccessSingleResponse(c, brand, "ok")
+	f.NewSuccessSingleResponse(c, brand, "ok")
 
 }
 
-func (b *BrandController) deleteHandler(c *gin.Context) {
+func (f *FarmerController) deleteHandler(c *gin.Context) {
 	id := c.Param("id")
-	err := b.usecase.DeleteData(id)
+	err := f.usecase.DeleteData(id)
 	if err != nil {
-		b.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+		f.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 	}
 	c.String(http.StatusNoContent, "")
 }
 
-func (b *BrandController) searchHandler(c *gin.Context) {
+func (f *FarmerController) searchHandler(c *gin.Context) {
 	name := c.Query("name")
-	// name := c.DefaultQuery("name", "Honda")
 	filter := map[string]interface{}{"name": name}
-	brands, err := b.usecase.SearchBy(filter)
+	brands, err := f.usecase.SearchBy(filter)
 	if err != nil {
-		b.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
+		f.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
 		return
 	}
-	b.NewSuccessSingleResponse(c, brands, "ok")
+	f.NewSuccessSingleResponse(c, brands, "ok")
 }
 
-func NewBrandController(r *gin.Engine, usecase usecase.BrandUseCase) *BrandController {
-	uc := &BrandController{
+func NewFarmerController(r *gin.Engine, usecase usecase.FarmerUseCase) *FarmerController {
+	uc := &FarmerController{
 		router:  r,
 		usecase: usecase,
 	}
-	r.POST("/brands", uc.createHandler)
-	r.GET("/brands", uc.listHandler)
-	r.GET("/brands/:id", uc.getHandler)
-	r.PUT("/brands", uc.updateHandler)
-	r.DELETE("/brands/:id", uc.deleteHandler)
-	r.GET("/brands/search", uc.searchHandler)
+	r.POST("/farmers", uc.createHandler)
+	r.GET("/farmers", uc.listHandler)
+	r.GET("/farmers/:id", uc.getHandler)
+	r.PUT("/farmers", uc.updateHandler)
+	r.DELETE("/farmers/:id", uc.deleteHandler)
+	r.GET("/farmers/search", uc.searchHandler)
 	return uc
 }

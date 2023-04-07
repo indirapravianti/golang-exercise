@@ -2,10 +2,10 @@ package model
 
 type Fertilizer_Prices struct {
 	BaseModel
-	FertilizerID string
-	Fertilizer Fertilizer `gorm:"foreignKey:FertilizerID"`
-	IsActive     bool `gorm:"default:true"`
-	Price        int64  `gorm:"check:price >= 0"`
+	FertilizerID string `json:"fertilizerId"`
+	Fertilizer Fertilizer `gorm:"foreignKey:FertilizerID" json:"fertilizer"`
+	IsActive     bool `gorm:"default:true" json:"isActive"`
+	Price        int64  `gorm:"check:price >= 0" json:"price"`
 	// BillDetails []BillDetails
 }
 

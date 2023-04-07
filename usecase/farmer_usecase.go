@@ -1,19 +1,23 @@
 package usecase
 
 import (
+	"fmt"
+
 	"github.com/indirapravianti/model"
+	"github.com/indirapravianti/model/dto"
 	"github.com/indirapravianti/repository"
 )
 
 type FarmerUseCase interface {
 	BaseUseCase[model.Farmer]
+	BaseUseCasePaging[model.Farmer]
 }
 
 type farmerUseCase struct {
 	repo repository.FarmerRepository
 }
 
-func (f *farmerUseCase) Create(newFarmer model.Farmer) (error) {
+func (f *farmerUseCase) Create(newFarmer model.Farmer) error {
 	return f.repo.Create(newFarmer)
 }
 
@@ -35,6 +39,13 @@ func (f *farmerUseCase) SaveData(payload *model.Farmer) error {
 
 func (f *farmerUseCase) DeleteData(id string) error {
 	return f.repo.Delete(id)
+}
+
+func (f *farmerUseCase) Paging(requestQueryParams dto.RequestQueryParams) ([]model.Farmer, dto.Paging, error) {
+	if !requestQueryParams.QueryParams.IsSortValid() {
+		return nil, dto.Paging{}, fmt.Errorf("invalid sort by: %s", requestQueryParams.QueryParams.Sort)
+	}
+	return f.repo.Paging(requestQueryParams)
 }
 
 func NewFarmerUseCase(repo repository.FarmerRepository) FarmerUseCase {

@@ -5,9 +5,9 @@ import "time"
 type Bill struct {
 	BaseModel
 	Date     time.Time
-	FarmerID string
-	Farmer   Farmer `gorm:"foreignKey:FarmerID"`
-	BillDetails []BillDetails
+	FarmerID string	`json:"farmerId"`
+	Farmer   Farmer `gorm:"foreignKey:FarmerID" json:"farmer"`
+	BillDetails []BillDetails `json:"billDetails,omitempty"`
 }
 
 func (Bill) TableName() string {

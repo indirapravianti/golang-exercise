@@ -4,6 +4,8 @@ import (
 	"fmt"
 
 	"github.com/indirapravianti/model"
+	"github.com/indirapravianti/model/dto"
+	"github.com/indirapravianti/utils/common"
 	"gorm.io/gorm"
 )
 
@@ -11,9 +13,10 @@ type BillRepository interface {
 	Create(newBill *model.Bill) error
 	List() ([]model.Bill, error)
 	Get(id string) (*model.Bill, error)
-	FilterSalesByMonth (timeType string) ([]model.SalesByMonth, error)
-	FilterSalesByDay (timeType string) ([]model.SalesByDay, error)
-	FilterSalesByYear (timeType string) ([]model.SalesByYear, error)
+	FilterSalesByMonth(timeType string) ([]model.SalesByMonth, error)
+	FilterSalesByDay(timeType string) ([]model.SalesByDay, error)
+	FilterSalesByYear(timeType string) ([]model.SalesByYear, error)
+	BaseRepositoryPaging[model.Bill]
 }
 
 type billRepository struct {
@@ -50,7 +53,6 @@ func (b *billRepository) FilterSalesByDay(timeType string) ([]model.SalesByDay, 
 	return sales, nil
 }
 
-
 func (b *billRepository) Create(newBill *model.Bill) error {
 	result := b.db.Create(&newBill)
 	if result.Error != nil {
@@ -77,6 +79,23 @@ func (b *billRepository) Get(id string) (*model.Bill, error) {
 		return nil, err
 	}
 	return &farmer, nil
+}
+
+func (b *billRepository) Paging(requestQueryParams dto.RequestQueryParams) ([]model.Bill, dto.Paging, error) {
+	paginationQuery, orderQuery := pagingValidate(requestQueryParams)
+	var bills []model.Bill
+	result := b.db.Order(orderQuery).Limit(paginationQuery.Take).Offset(paginationQuery.Skip).Find(&bills).Error
+	if result != nil {
+		return nil, dto.Paging{}, result
+	}
+
+	var totalRows int64
+	result = b.db.Model(&model.Bill{}).Count(&totalRows).Error
+	if result != nil {
+		return nil, dto.Paging{}, result
+	}
+
+	return bills, common.Paginate(paginationQuery.Page, paginationQuery.Take, int(totalRows)), nil
 }
 
 func NewBillRepository(db *gorm.DB) BillRepository {

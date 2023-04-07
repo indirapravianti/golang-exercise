@@ -4,11 +4,14 @@ import (
 	"fmt"
 
 	"github.com/indirapravianti/model"
+	"github.com/indirapravianti/model/dto"
+	"github.com/indirapravianti/utils/common"
 	"gorm.io/gorm"
 )
 
 type FarmerRepository interface {
 	BaseRepository[model.Farmer]
+	BaseRepositoryPaging[model.Farmer]
 }
 
 type farmerRepository struct {
@@ -62,6 +65,38 @@ func (f *farmerRepository) Update(payload *model.Farmer) error {
 
 func (f *farmerRepository) Delete(id string) error {
 	return f.db.Delete(&model.Farmer{}, "id=?", id).Error
+}
+
+func pagingValidate(requestQueryParams dto.RequestQueryParams) (dto.PaginationQuery, string) {
+	var paginationQuery dto.PaginationQuery
+	paginationQuery = common.GetPaginationParams(requestQueryParams.PaginationParam)
+	orderQuery := "id"
+
+	if requestQueryParams.QueryParams.Order != "" && requestQueryParams.QueryParams.Sort != "" {
+		sorting :="ASC"
+		if requestQueryParams.QueryParams.Sort == "desc" {
+			sorting = "desc"
+		}
+		orderQuery = fmt.Sprintf("%s %s", requestQueryParams.QueryParams.Order, sorting)
+	}
+	return paginationQuery, orderQuery
+}
+
+func (f *farmerRepository) Paging(requestQueryParams dto.RequestQueryParams) ([]model.Farmer, dto.Paging, error) {
+	paginationQuery, orderQuery := pagingValidate(requestQueryParams)
+	var farmers []model.Farmer
+	result := f.db.Order(orderQuery).Limit(paginationQuery.Take).Offset(paginationQuery.Skip).Find(&farmers).Error
+	if result != nil {
+		return nil, dto.Paging{}, result
+	}
+
+	var totalRows int64
+	result = f.db.Model(&model.Farmer{}).Count(&totalRows).Error
+	if result != nil {
+		return nil, dto.Paging{}, result
+	}
+
+	return farmers, common.Paginate(paginationQuery.Page, paginationQuery.Take, int(totalRows)), nil
 }
 
 func NewFarmerRepository(db *gorm.DB) FarmerRepository {

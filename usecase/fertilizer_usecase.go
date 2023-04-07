@@ -1,19 +1,23 @@
 package usecase
 
 import (
+	"fmt"
+
 	"github.com/indirapravianti/model"
+	"github.com/indirapravianti/model/dto"
 	"github.com/indirapravianti/repository"
 )
 
 type FertilizerUseCase interface {
 	BaseUseCase[model.Fertilizer]
+	BaseUseCasePaging[model.Fertilizer]
 }
 
 type fertilizerUseCase struct {
 	repo repository.FertilizerRepository
 }
 
-func (f *fertilizerUseCase) Create(newFertilizer model.Fertilizer) (error) {
+func (f *fertilizerUseCase) Create(newFertilizer model.Fertilizer) error {
 	return f.repo.Create(newFertilizer)
 }
 
@@ -35,6 +39,13 @@ func (f *fertilizerUseCase) SaveData(payload *model.Fertilizer) error {
 
 func (f *fertilizerUseCase) DeleteData(id string) error {
 	return f.repo.Delete(id)
+}
+
+func (f *fertilizerUseCase) Paging(requestQueryParams dto.RequestQueryParams) ([]model.Fertilizer, dto.Paging, error) {
+	if !requestQueryParams.QueryParams.IsSortValid() {
+		return nil, dto.Paging{}, fmt.Errorf("invalid sort by: %s", requestQueryParams.QueryParams.Sort)
+	}
+	return f.repo.Paging(requestQueryParams)
 }
 
 func NewFertilizerUseCase(repo repository.FertilizerRepository) FertilizerUseCase {

@@ -4,11 +4,14 @@ import (
 	"fmt"
 
 	"github.com/indirapravianti/model"
+	"github.com/indirapravianti/model/dto"
+	"github.com/indirapravianti/utils/common"
 	"gorm.io/gorm"
 )
 
 type PlantRepository interface {
 	BaseRepository[model.Plant]
+	BaseRepositoryPaging[model.Plant]
 }
 
 type plantRepository struct {
@@ -62,6 +65,23 @@ func (p *plantRepository) Update(payload *model.Plant) error {
 
 func (p *plantRepository) Delete(id string) error {
 	return p.db.Delete(&model.Plant{}, "id=?", id).Error
+}
+
+func (p *plantRepository) Paging(requestQueryParams dto.RequestQueryParams) ([]model.Plant, dto.Paging, error) {
+	paginationQuery, orderQuery := pagingValidate(requestQueryParams)
+	var plants []model.Plant
+	result := p.db.Order(orderQuery).Limit(paginationQuery.Take).Offset(paginationQuery.Skip).Find(&plants).Error
+	if result != nil {
+		return nil, dto.Paging{}, result
+	}
+
+	var totalRows int64
+	result = p.db.Model(&model.Plant{}).Count(&totalRows).Error
+	if result != nil {
+		return nil, dto.Paging{}, result
+	}
+
+	return plants, common.Paginate(paginationQuery.Page, paginationQuery.Take, int(totalRows)), nil
 }
 
 func NewPlantRepository(db *gorm.DB) PlantRepository {

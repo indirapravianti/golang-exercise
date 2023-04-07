@@ -4,38 +4,42 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/indirapravianti/model"
+	"github.com/indirapravianti/model/dto"
+	"github.com/indirapravianti/usecase"
+	"github.com/indirapravianti/delivery/api"
 )
 
-type TransactionController struct {
+type BillController struct {
 	router  *gin.Engine
-	useCase usecase.TransactionUseCase
+	useCase usecase.BillUseCase
 	api.BaseApi
 }
 
-func (b *TransactionController) createHandler(c *gin.Context) {
-	var payload model.Transaction
+func (b *BillController) createHandler(c *gin.Context) {
+	var payload model.Bill
 	if err := b.ParseRequestBody(c, &payload); err != nil {
 		b.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := b.useCase.RegisterNewTransaction(&payload); err != nil {
+	if err := b.useCase.Create(&payload); err != nil {
 		b.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 	b.NewSuccessSingleResponse(c, payload, "OK")
 }
 
-func (b *TransactionController) listHandler(c *gin.Context) {
-	brands, err := b.useCase.FindAllTransaction()
+func (b *BillController) listHandler(c *gin.Context) {
+	bills, err := b.useCase.FindAll()
 	if err != nil {
 		b.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 		return
 	}
-	var brandInterface []interface{}
-	for _, b := range brands {
-		brandInterface = append(brandInterface, b)
+	var billInterface []interface{}
+	for _, b := range bills {
+		billInterface = append(billInterface, b)
 	}
-	b.NewSuccessPagedResponse(c, brandInterface, "OK", dto.Paging{
+	b.NewSuccessPagedResponse(c, billInterface, "OK", dto.Paging{
 		Page:        0,
 		RowsPerPage: 0,
 		TotalRows:   0,
@@ -43,23 +47,23 @@ func (b *TransactionController) listHandler(c *gin.Context) {
 	})
 }
 
-func (b *TransactionController) getHandler(c *gin.Context) {
+func (b *BillController) getHandler(c *gin.Context) {
 	id := c.Param("id")
-	brand, err := b.useCase.FindByTransactionId(id)
+	bill, err := b.useCase.FindById(id)
 	if err != nil {
 		b.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
 		return
 	}
-	b.NewSuccessSingleResponse(c, brand, "OK")
+	b.NewSuccessSingleResponse(c, bill, "OK")
 }
 
-func NewTransactionController(r *gin.Engine, useCase usecase.TransactionUseCase) *TransactionController {
-	controller := &TransactionController{
+func NewBillController(r *gin.Engine, useCase usecase.BillUseCase) *BillController {
+	controller := &BillController{
 		router:  r,
 		useCase: useCase,
 	}
-	r.GET("/transactions", controller.listHandler)
-	r.GET("/transactions/:id", controller.getHandler)
-	r.POST("/transactions", controller.createHandler)
+	r.GET("/bill", controller.listHandler)
+	r.GET("/bill/:id", controller.getHandler)
+	r.POST("/bill", controller.createHandler)
 	return controller
 }

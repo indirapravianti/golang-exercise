@@ -22,10 +22,10 @@ func (s *Server) initController() {
 	// add middleware
 	s.engine.Use(middleware.LogRequestMiddleware(s.log))
 	// all controllers
-	controller.NewBrandController(s.engine, s.ucManager.BrandUseCase())
-	controller.NewVehicleController(s.engine, s.ucManager.VehicleUseCase())
-	controller.NewCustomerController(s.engine, s.ucManager.CustomerUseCase())
-	controller.NewTransactionController(s.engine, s.ucManager.TransactionUseCase())
+	controller.NewFarmerController(s.engine, s.ucManager.FarmerUseCase())
+	controller.NewFertilizerController(s.engine, s.ucManager.FertilizerUseCase())
+	controller.NewPlantController(s.engine, s.ucManager.PlantUseCase())
+	controller.NewBillController(s.engine, s.ucManager.BillUseCase())
 }
 
 func (s *Server) Run() {

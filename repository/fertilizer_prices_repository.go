@@ -4,11 +4,14 @@ import (
 	"fmt"
 
 	"github.com/indirapravianti/model"
+	"github.com/indirapravianti/model/dto"
+	"github.com/indirapravianti/utils/common"
 	"gorm.io/gorm"
 )
 
 type FertilizerPricesRepository interface {
 	BaseRepository[model.Fertilizer_Prices]
+	BaseRepositoryPaging[model.Fertilizer_Prices]
 }
 
 type fpRepository struct {
@@ -62,6 +65,23 @@ func (f *fpRepository) Update(payload *model.Fertilizer_Prices) error {
 
 func (f *fpRepository) Delete(id string) error {
 	return f.db.Delete(&model.Fertilizer_Prices{}, "id=?", id).Error
+}
+
+func (f *fpRepository) Paging(requestQueryParams dto.RequestQueryParams) ([]model.Fertilizer_Prices, dto.Paging, error) {
+	paginationQuery, orderQuery := pagingValidate(requestQueryParams)
+	var fertilizerPrices []model.Fertilizer_Prices
+	result := f.db.Order(orderQuery).Limit(paginationQuery.Take).Offset(paginationQuery.Skip).Find(&fertilizerPrices).Error
+	if result != nil {
+		return nil, dto.Paging{}, result
+	}
+
+	var totalRows int64
+	result = f.db.Model(&model.Fertilizer{}).Count(&totalRows).Error
+	if result != nil {
+		return nil, dto.Paging{}, result
+	}
+
+	return fertilizerPrices, common.Paginate(paginationQuery.Page, paginationQuery.Take, int(totalRows)), nil
 }
 
 func NewFPRepository(db *gorm.DB) FertilizerPricesRepository {

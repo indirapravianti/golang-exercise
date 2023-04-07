@@ -5,52 +5,56 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/indirapravianti/delivery/api"
+	"github.com/indirapravianti/model"
+	"github.com/indirapravianti/model/dto"
+	"github.com/indirapravianti/usecase"
 )
 
-type VehicleController struct {
+type FertilizerController struct {
 	router  *gin.Engine
-	usecase usecase.VehicleUseCase
+	usecase usecase.FertilizerUseCase
 	api.BaseApi
 }
 
-func (v *VehicleController) createHandler(c *gin.Context) {
-	var payload model.Vehicle
+func (fe *FertilizerController) createHandler(c *gin.Context) {
+	var payload model.Fertilizer
 
-	if err := v.ParseRequestBody(c, &payload); err != nil {
-		v.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
+	if err := fe.ParseRequestBody(c, &payload); err != nil {
+		fe.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := v.usecase.SaveData(&payload); err != nil {
-		v.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+	if err := fe.usecase.SaveData(&payload); err != nil {
+		fe.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	v.NewSuccessSingleResponse(c, payload, "ok")
+	fe.NewSuccessSingleResponse(c, payload, "ok")
 }
 
-func (v *VehicleController) updateHandler(c *gin.Context) {
-	var payload model.Vehicle
-	if err := v.ParseRequestBody(c, &payload); err != nil {
-		v.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
+func (fe *FertilizerController) updateHandler(c *gin.Context) {
+	var payload model.Fertilizer
+	if err := fe.ParseRequestBody(c, &payload); err != nil {
+		fe.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
 	}
 
-	if err := v.usecase.SaveData(&payload); err != nil {
-		v.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+	if err := fe.usecase.SaveData(&payload); err != nil {
+		fe.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 	}
 
-	v.NewSuccessSingleResponse(c, payload, "ok")
+	fe.NewSuccessSingleResponse(c, payload, "ok")
 }
 
-func (v *VehicleController) listHandler(c *gin.Context) {
+func (fe *FertilizerController) listHandler(c *gin.Context) {
 	page, err := strconv.Atoi(c.DefaultQuery("page", "1"))
 	if err != nil {
-		v.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid page number")
+		fe.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid page number")
 		return
 	}
 
 	limit, err := strconv.Atoi(c.DefaultQuery("limit", "20"))
 	if err != nil {
-		v.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid limit number")
+		fe.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid limit number")
 		return
 	}
 
@@ -66,56 +70,56 @@ func (v *VehicleController) listHandler(c *gin.Context) {
 			Limit: limit,
 		},
 	}
-	vehicles, paging, err := v.usecase.Paging(requestQueryParams)
+	vehicles, paging, err := fe.usecase.Paging(requestQueryParams)
 
 	if err != nil {
-		v.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+		fe.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	var vehicleInterface []interface{}
-	for _, v := range vehicles {
-		vehicleInterface = append(vehicleInterface, v)
+	var fertilizerInterface []interface{}
+	for _, fe := range vehicles {
+		fertilizerInterface = append(fertilizerInterface, fe)
 	}
 
-	v.NewSuccessPagedResponse(c, vehicleInterface, "ok", paging)
+	fe.NewSuccessPagedResponse(c, fertilizerInterface, "ok", paging)
 }
 
-func (v *VehicleController) getHandler(c *gin.Context) {
+func (fe *FertilizerController) getHandler(c *gin.Context) {
 	id := c.Param("id")
-	brand, err := v.usecase.FindById(id)
+	fertilizer, err := fe.usecase.FindById(id)
 	if err != nil {
 		// response.SendErrorResponse(c, http.StatusNotFound, err.Error())
-		v.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
+		fe.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
 		return
 	}
 
-	v.NewSuccessSingleResponse(c, brand, "ok")
+	fe.NewSuccessSingleResponse(c, fertilizer, "ok")
 
 }
 
-func (v *VehicleController) deleteHandler(c *gin.Context) {
+func (fe *FertilizerController) deleteHandler(c *gin.Context) {
 	id := c.Param("id")
-	err := v.usecase.DeleteData(id)
+	err := fe.usecase.DeleteData(id)
 	if err != nil {
-		v.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+		fe.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 	}
 	c.String(http.StatusNoContent, "")
 }
 
-func (v *VehicleController) searchHandler(c *gin.Context) {
+func (fe *FertilizerController) searchHandler(c *gin.Context) {
 	name := c.Query("model")
 	filter := map[string]interface{}{"model": name}
-	vehicles, err := v.usecase.SearchBy(filter)
+	fertilizers, err := fe.usecase.SearchBy(filter)
 	if err != nil {
-		v.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
+		fe.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
 		return
 	}
-	v.NewSuccessSingleResponse(c, vehicles, "ok")
+	fe.NewSuccessSingleResponse(c, fertilizers, "ok")
 }
 
-func NewVehicleController(r *gin.Engine, usecase usecase.VehicleUseCase) *VehicleController {
-	uc := &VehicleController{
+func NewFertilizerController(r *gin.Engine, usecase usecase.FertilizerUseCase) *FertilizerController {
+	uc := &FertilizerController{
 		router:  r,
 		usecase: usecase,
 	}
