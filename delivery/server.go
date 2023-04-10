@@ -16,6 +16,7 @@ type Server struct {
 	engine    *gin.Engine
 	host      string
 	log       *logrus.Logger
+	infra     manager.InfraManager
 }
 
 func (s *Server) initController() {
@@ -23,14 +24,12 @@ func (s *Server) initController() {
 	s.engine.Use(middleware.LogRequestMiddleware(s.log))
 	// all controllers
 	controller.NewFarmerController(s.engine, s.ucManager.FarmerUseCase())
-	controller.NewFertilizerController(s.engine, s.ucManager.FertilizerUseCase())
+	controller.NewFertilizerController(s.engine, s.ucManager.FertilizerUseCase(), s.ucManager.FertilizerPricesUseCase())
 	controller.NewPlantController(s.engine, s.ucManager.PlantUseCase())
 	controller.NewBillController(s.engine, s.ucManager.BillUseCase())
 	controller.NewBillDetailsController(s.engine, s.ucManager.BillDetailsUseCase())
 	controller.NewFertilizerPricesController(s.engine, s.ucManager.FertilizerPricesUseCase())
-
-	infra := manager.InfraManager{}
-	controller.NewMigrationController(s.engine, s.ucManager.MigrationController())
+	controller.NewMigrationController(s.engine, s.infra)
 }
 
 func (s *Server) Run() {
@@ -60,5 +59,6 @@ func NewServer() *Server {
 		engine:    r,
 		host:      host,
 		log:       infra.Log(),
+		infra:     infra,
 	}
 }

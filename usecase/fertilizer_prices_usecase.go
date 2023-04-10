@@ -11,6 +11,7 @@ import (
 type FertilizerPriceUseCase interface {
 	BaseUseCase[model.Fertilizer_Prices]
 	BaseUseCasePaging[model.Fertilizer_Prices]
+	// SetInactive(payload *model.Fertilizer_Prices) error
 }
 
 type fertilizerPriceUseCase struct {
@@ -34,12 +35,28 @@ func (f *fertilizerPriceUseCase) FindById(id string) (*model.Fertilizer_Prices, 
 }
 
 func (f *fertilizerPriceUseCase) SaveData(payload *model.Fertilizer_Prices) error {
+	if err := payload.Validate(); err != nil {
+		return err
+	}
+
+	if payload.ID != "" {
+		_, err := f.FindById(payload.ID)
+		if err != nil {
+			return fmt.Errorf("Fertilizer price with ID %s not found!", payload.ID)
+		}
+		f.repo.SetInactive(payload.ID)
+	}
+	
 	return f.repo.Update(payload)
 }
 
 func (f *fertilizerPriceUseCase) DeleteData(id string) error {
 	return f.repo.Delete(id)
 }
+
+// func (f *fertilizerPriceUseCase) SetInactive(payload *model.Fertilizer_Prices) error {
+// 	return f.repo.SetInactive(payload)
+// }
 
 func (f *fertilizerPriceUseCase) Paging(requestQueryParams dto.RequestQueryParams) ([]model.Fertilizer_Prices, dto.Paging, error) {
 	if !requestQueryParams.QueryParams.IsSortValid() {

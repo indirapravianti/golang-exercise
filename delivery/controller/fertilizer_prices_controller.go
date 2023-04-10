@@ -106,16 +106,16 @@ func (f *FertilizerPricesController) deleteHandler(c *gin.Context) {
 	c.String(http.StatusNoContent, "")
 }
 
-func (f *FertilizerPricesController) searchHandler(c *gin.Context) {
-	name := c.Query("fertilizer_id")
-	filter := map[string]interface{}{"fertilizer_id": name}
-	fertilizerPrices, err := f.usecase.SearchBy(filter)
-	if err != nil {
-		f.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
-		return
-	}
-	f.NewSuccessSingleResponse(c, fertilizerPrices, "ok")
-}
+// func (f *FertilizerPricesController) searchHandler(c *gin.Context) {
+// 	name := c.Query("fertilizer_id")
+// 	filter := map[string]interface{}{"fertilizer_id": name}
+// 	fertilizerPrices, err := f.usecase.SearchBy(filter)
+// 	if err != nil {
+// 		f.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
+// 		return
+// 	}
+// 	f.NewSuccessSingleResponse(c, fertilizerPrices, "ok")
+// }
 
 func NewFertilizerPricesController(r *gin.Engine, usecase usecase.FertilizerPriceUseCase) *FertilizerPricesController {
 	uc := &FertilizerPricesController{
@@ -127,6 +127,6 @@ func NewFertilizerPricesController(r *gin.Engine, usecase usecase.FertilizerPric
 	r.GET("/fertilizer-prices/:id", uc.getHandler)
 	r.PUT("/fertilizer-prices", uc.updateHandler)
 	r.DELETE("/fertilizer-prices/:id", uc.deleteHandler)
-	r.GET("/fertilizer-prices/search", uc.searchHandler)
+	// r.GET("/fertilizer-prices/search", uc.searchHandler)
 	return uc
 }

@@ -14,17 +14,33 @@ import (
 type FertilizerController struct {
 	router  *gin.Engine
 	usecase usecase.FertilizerUseCase
+	fpUsecase usecase.FertilizerPriceUseCase
 	api.BaseApi
 }
 
 func (fe *FertilizerController) createHandler(c *gin.Context) {
-	var payload model.Fertilizer
-
+	var payload model.FertilizerRequest
 	if err := fe.ParseRequestBody(c, &payload); err != nil {
 		fe.NewFailedSingleResponse(c, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := fe.usecase.SaveData(&payload); err != nil {
+
+	newFertilizer := model.Fertilizer{
+		Name:      payload.Name,
+		Stock:     payload.Stock,
+	}
+
+	if err := fe.usecase.SaveData(&newFertilizer); err != nil {
+		fe.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	newFertilizerPrice := model.Fertilizer_Prices{
+		Price:        payload.Price,
+		FertilizerID: newFertilizer.ID,
+	}
+
+	if err := fe.fpUsecase.SaveData(&newFertilizerPrice); err != nil {
 		fe.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -118,10 +134,12 @@ func (fe *FertilizerController) searchHandler(c *gin.Context) {
 	fe.NewSuccessSingleResponse(c, fertilizers, "ok")
 }
 
-func NewFertilizerController(r *gin.Engine, usecase usecase.FertilizerUseCase) *FertilizerController {
+func NewFertilizerController(r *gin.Engine, usecase usecase.FertilizerUseCase, fpUsecase usecase.FertilizerPriceUseCase) *FertilizerController {
 	uc := &FertilizerController{
-		router:  r,
-		usecase: usecase,
+		router:    r,
+		usecase:   usecase,
+		fpUsecase: fpUsecase,
+		BaseApi:   api.BaseApi{},
 	}
 	r.POST("/fertilizers", uc.createHandler)
 	r.GET("/fertilizers", uc.listHandler)

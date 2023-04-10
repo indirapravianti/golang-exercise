@@ -57,7 +57,7 @@ func (f *fertilizerRepository) Get(id string) (*model.Fertilizer, error) {
 }
 
 func (f *fertilizerRepository) Update(payload *model.Fertilizer) error {
-	return f.db.Save(payload).Error
+	return f.db.Save(&payload).Error
 }
 
 func (f *fertilizerRepository) Delete(id string) error {

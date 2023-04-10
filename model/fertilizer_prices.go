@@ -18,7 +18,6 @@ func (Fertilizer_Prices) TableName() string {
 func (f Fertilizer_Prices) Validate() error {
 	return validation.ValidateStruct(&f,
 		validation.Field(&f.FertilizerID, validation.Required),
-		validation.Field(&f.IsActive, validation.Required),
 		validation.Field(&f.Price, validation.Required, validation.Min(0)),
 	)
 }
