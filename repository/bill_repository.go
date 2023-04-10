@@ -10,13 +10,16 @@ import (
 )
 
 type BillRepository interface {
+	// BaseRepository[model.Bill]
 	Create(newBill *model.Bill) error
 	List() ([]model.Bill, error)
 	Get(id string) (*model.Bill, error)
-	FilterSalesByMonth(timeType string) ([]model.SalesByMonth, error)
-	FilterSalesByDay(timeType string) ([]model.SalesByDay, error)
-	FilterSalesByYear(timeType string) ([]model.SalesByYear, error)
+	Delete(id string) error
+	Search(by map[string]string) ([]model.Bill, error)
 	BaseRepositoryPaging[model.Bill]
+	FilterSalesByDay(timeType string) ([]model.SalesByDay, error)
+	FilterSalesByMonth(timeType string) ([]model.SalesByMonth, error)
+	FilterSalesByYear(timeType string) ([]model.SalesByYear, error)
 }
 
 type billRepository struct {
@@ -57,15 +60,13 @@ func (b *billRepository) Create(newBill *model.Bill) error {
 	result := b.db.Create(&newBill)
 	if result.Error != nil {
 		return result.Error
-	} else {
-		fmt.Println("Successfully added new bill")
 	}
 	return nil
 }
 
 func (b *billRepository) List() ([]model.Bill, error) {
 	var bills []model.Bill
-	result := b.db.Find(&bills)
+	result := b.db.Preload("Farmer").Find(&bills)
 	if err := result.Error; err != nil {
 		return nil, err
 	}
@@ -73,12 +74,12 @@ func (b *billRepository) List() ([]model.Bill, error) {
 }
 
 func (b *billRepository) Get(id string) (*model.Bill, error) {
-	var farmer model.Bill
-	result := b.db.First(&farmer, "id = ?", id)
+	var bill model.Bill	
+	result := b.db.Preload("Farmer").First(&bill, "id = ?", id)
 	if err := result.Error; err != nil {
 		return nil, err
 	}
-	return &farmer, nil
+	return &bill, nil
 }
 
 func (b *billRepository) Paging(requestQueryParams dto.RequestQueryParams) ([]model.Bill, dto.Paging, error) {
@@ -96,6 +97,31 @@ func (b *billRepository) Paging(requestQueryParams dto.RequestQueryParams) ([]mo
 	}
 
 	return bills, common.Paginate(paginationQuery.Page, paginationQuery.Take, int(totalRows)), nil
+}
+
+func (b *billRepository) Delete(id string) error {
+	return b.db.Delete(&model.Bill{}, "id=?", id).Error
+}
+
+func (b *billRepository) Search(by map[string]string) ([]model.Bill, error) {
+	var bills []model.Bill
+	var startDate, endDate string
+	switch {
+	case by["month"] != "" && by["year"] != "":
+		startDate = fmt.Sprintf("01-%s-%s", by["month"], by["year"])
+		endDate = fmt.Sprintf("31-%s-%s", by["month"], by["year"])
+		
+	case by["startDate"] != "" && by["endDate"] != "":
+		startDate = by["startDate"]
+		endDate = by["endDate"]
+	default:
+		return b.List()
+	}
+	result := b.db.Where("date_trunc('day', date) between ? and ?", startDate,endDate).Find(&bills)
+	if err := result.Error; err != nil {
+		return bills, err
+	}
+	return bills, nil
 }
 
 func NewBillRepository(db *gorm.DB) BillRepository {

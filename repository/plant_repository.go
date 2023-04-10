@@ -56,11 +56,7 @@ func (p *plantRepository) Get(id string) (*model.Plant, error) {
 }
 
 func (p *plantRepository) Update(payload *model.Plant) error {
-	result := p.db.Updates(payload)
-	if err := result.Error; err != nil {
-		return err
-	}
-	return nil
+	return p.db.Save(payload).Error
 }
 
 func (p *plantRepository) Delete(id string) error {

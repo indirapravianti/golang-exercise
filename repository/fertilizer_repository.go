@@ -12,6 +12,7 @@ import (
 type FertilizerRepository interface {
 	BaseRepository[model.Fertilizer]
 	BaseRepositoryPaging[model.Fertilizer]
+	UpdateStock(id string, qtyBought int) error
 }
 
 type fertilizerRepository struct {
@@ -56,11 +57,7 @@ func (f *fertilizerRepository) Get(id string) (*model.Fertilizer, error) {
 }
 
 func (f *fertilizerRepository) Update(payload *model.Fertilizer) error {
-	result := f.db.Updates(payload)
-	if err := result.Error; err != nil {
-		return err
-	}
-	return nil
+	return f.db.Save(payload).Error
 }
 
 func (f *fertilizerRepository) Delete(id string) error {
@@ -82,6 +79,14 @@ func (f *fertilizerRepository) Paging(requestQueryParams dto.RequestQueryParams)
 	}
 
 	return fertilizers, common.Paginate(paginationQuery.Page, paginationQuery.Take, int(totalRows)), nil
+}
+
+func (f *fertilizerRepository) UpdateStock(id string, qtyBought int) error {
+	result := f.db.Model(&model.Fertilizer{}).Where("id = ?", id).Update("stock", gorm.Expr("stock - ?", qtyBought))
+	if err := result.Error; err != nil {
+		return err
+	}
+	return nil
 }
 
 func NewFertilizerRepository(db *gorm.DB) FertilizerRepository {

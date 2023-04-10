@@ -25,7 +25,7 @@ func (u *useCaseManager) BillDetailsUseCase() usecase.BillDetailsUseCase {
 
 // BillUseCase implements UseCaseManager
 func (u *useCaseManager) BillUseCase() usecase.BillUseCase {
-	return usecase.NewBillUseCase(u.repoManager.BillRepo())
+	return usecase.NewBillUseCase(u.repoManager.BillRepo(), u.FarmerUseCase(), u.FertilizerPricesUseCase(), u.FertilizerUseCase())
 }
 
 // FarmerUseCase implements UseCaseManager

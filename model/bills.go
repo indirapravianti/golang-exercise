@@ -1,12 +1,14 @@
 package model
 
-import "time"
+import (
+	"time"
+)
 
 type Bill struct {
 	BaseModel
-	Date     time.Time
-	FarmerID string	`json:"farmerId"`
-	Farmer   Farmer `gorm:"foreignKey:FarmerID" json:"farmer"`
+	Date        time.Time     `json:"transactionDate"`
+	FarmerID    string        `json:"farmerId"`
+	Farmer      Farmer        `gorm:"foreignKey:FarmerID" json:"farmer"`
 	BillDetails []BillDetails `json:"billDetails,omitempty"`
 }
 

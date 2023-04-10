@@ -17,9 +17,9 @@ type fertilizerPriceUseCase struct {
 	repo repository.FertilizerPricesRepository
 }
 
-func (f *fertilizerPriceUseCase) Create(newFertilizerPrice model.Fertilizer_Prices) error {
-	return f.repo.Create(newFertilizerPrice)
-}
+// func (f *fertilizerPriceUseCase) Create(newFertilizerPrice model.Fertilizer_Prices) error {
+// 	return f.repo.Create(newFertilizerPrice)
+// }
 
 func (f *fertilizerPriceUseCase) SearchBy(by map[string]interface{}) ([]model.Fertilizer_Prices, error) {
 	return f.repo.Search(by)

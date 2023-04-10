@@ -1,5 +1,7 @@
 package model
 
+import validation "github.com/go-ozzo/ozzo-validation"
+
 type Plant struct {
 	BaseModel
 	Name    string   `json:"name"`
@@ -8,4 +10,10 @@ type Plant struct {
 
 func (Plant) TableName() string {
 	return "mst_plant"
+}
+
+func (p Plant) Validate() error {
+	return validation.ValidateStruct(&p,
+		validation.Field(&p.Name, validation.Required, validation.Length(3, 30)),
+	)
 }

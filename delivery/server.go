@@ -26,6 +26,11 @@ func (s *Server) initController() {
 	controller.NewFertilizerController(s.engine, s.ucManager.FertilizerUseCase())
 	controller.NewPlantController(s.engine, s.ucManager.PlantUseCase())
 	controller.NewBillController(s.engine, s.ucManager.BillUseCase())
+	controller.NewBillDetailsController(s.engine, s.ucManager.BillDetailsUseCase())
+	controller.NewFertilizerPricesController(s.engine, s.ucManager.FertilizerPricesUseCase())
+
+	infra := manager.InfraManager{}
+	controller.NewMigrationController(s.engine, s.ucManager.MigrationController())
 }
 
 func (s *Server) Run() {

@@ -46,20 +46,20 @@ func (f *FarmerController) updateHandler(c *gin.Context) {
 }
 
 func (f *FarmerController) listHandler(c *gin.Context) {
-	page, err := strconv.Atoi(c.Query("page"))
+	page, err := strconv.Atoi(c.DefaultQuery("page", "1"))
 	if err != nil {
 		f.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid page number")
 		return
 	}
 
-	limit, err := strconv.Atoi(c.Query("limit"))
+	limit, err := strconv.Atoi(c.DefaultQuery("limit", "5"))
 	if err != nil {
 		f.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid limit number")
 		return
 	}
 
-	order := c.Query("order")
-	sort := c.Query("sort")
+	order := c.DefaultQuery("order", "created_at")
+	sort := c.DefaultQuery("sort", "asc")
 	requestQueryParams := dto.RequestQueryParams{
 		QueryParams: dto.QueryParams{
 			Order: order,
@@ -70,7 +70,7 @@ func (f *FarmerController) listHandler(c *gin.Context) {
 			Limit: limit,
 		},
 	}
-	brands, paging, err := f.usecase.Paging(requestQueryParams)
+	farmers, paging, err := f.usecase.Paging(requestQueryParams)
 
 	// check if there's an error during saving (500) server's fault
 	if err != nil {
@@ -80,12 +80,12 @@ func (f *FarmerController) listHandler(c *gin.Context) {
 		return
 	}
 
-	var brandInterface []interface{}
-	for _, f := range brands {
-		brandInterface = append(brandInterface, f)
+	var farmerInterface []interface{}
+	for _, f := range farmers {
+		farmerInterface = append(farmerInterface, f)
 	}
 
-	f.NewSuccessPagedResponse(c, brandInterface, "ok", paging)
+	f.NewSuccessPagedResponse(c, farmerInterface, "ok", paging)
 }
 
 func (f *FarmerController) getHandler(c *gin.Context) {
@@ -113,12 +113,12 @@ func (f *FarmerController) deleteHandler(c *gin.Context) {
 func (f *FarmerController) searchHandler(c *gin.Context) {
 	name := c.Query("name")
 	filter := map[string]interface{}{"name": name}
-	brands, err := f.usecase.SearchBy(filter)
+	farmers, err := f.usecase.SearchBy(filter)
 	if err != nil {
 		f.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
 		return
 	}
-	f.NewSuccessSingleResponse(c, brands, "ok")
+	f.NewSuccessSingleResponse(c, farmers, "ok")
 }
 
 func NewFarmerController(r *gin.Engine, usecase usecase.FarmerUseCase) *FarmerController {

@@ -54,12 +54,12 @@ func (i *infraManager) initDb() error {
 	if i.cfg.FileConfig.Env == "migrate" {
 		i.db = conn.Debug()
 		err := i.Migrate(
-			// &model.Fertilizer{},
-			// &model.Farmer{},
-			// &model.Plant{},
+			&model.Fertilizer{},
+			&model.Farmer{},
+			&model.Plant{},
 			&model.Fertilizer_Prices{},
-			// &model.Bill{},
-			// &model.BillDetails{},
+			&model.Bill{},
+			&model.BillDetails{},
 		)
 		if err != nil {
 			return err

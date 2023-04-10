@@ -70,7 +70,7 @@ func (fe *FertilizerController) listHandler(c *gin.Context) {
 			Limit: limit,
 		},
 	}
-	vehicles, paging, err := fe.usecase.Paging(requestQueryParams)
+	fertilizers, paging, err := fe.usecase.Paging(requestQueryParams)
 
 	if err != nil {
 		fe.NewFailedSingleResponse(c, http.StatusInternalServerError, err.Error())
@@ -78,7 +78,7 @@ func (fe *FertilizerController) listHandler(c *gin.Context) {
 	}
 
 	var fertilizerInterface []interface{}
-	for _, fe := range vehicles {
+	for _, fe := range fertilizers {
 		fertilizerInterface = append(fertilizerInterface, fe)
 	}
 
@@ -108,8 +108,8 @@ func (fe *FertilizerController) deleteHandler(c *gin.Context) {
 }
 
 func (fe *FertilizerController) searchHandler(c *gin.Context) {
-	name := c.Query("model")
-	filter := map[string]interface{}{"model": name}
+	name := c.Query("name")
+	filter := map[string]interface{}{"name": name}
 	fertilizers, err := fe.usecase.SearchBy(filter)
 	if err != nil {
 		fe.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())
@@ -123,11 +123,11 @@ func NewFertilizerController(r *gin.Engine, usecase usecase.FertilizerUseCase) *
 		router:  r,
 		usecase: usecase,
 	}
-	r.POST("/vehicles", uc.createHandler)
-	r.GET("/vehicles", uc.listHandler)
-	r.GET("/vehicles/:id", uc.getHandler)
-	r.PUT("/vehicles", uc.updateHandler)
-	r.DELETE("/vehicles/:id", uc.deleteHandler)
-	r.GET("/vehicles/search", uc.searchHandler)
+	r.POST("/fertilizers", uc.createHandler)
+	r.GET("/fertilizers", uc.listHandler)
+	r.GET("/fertilizers/:id", uc.getHandler)
+	r.PUT("/fertilizers", uc.updateHandler)
+	r.DELETE("/fertilizers/:id", uc.deleteHandler)
+	r.GET("/fertilizers/search", uc.searchHandler)
 	return uc
 }

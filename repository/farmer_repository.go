@@ -30,6 +30,7 @@ func (f *farmerRepository) Create(newFarmer model.Farmer) error {
 
 func (f *farmerRepository) Search(by map[string]any) ([]model.Farmer, error) {
 	var farmers []model.Farmer
+	fmt.Println(by)
 	result := f.db.Where(by).Find(&farmers)
 	if err := result.Error; err != nil {
 		return farmers, err
@@ -56,11 +57,7 @@ func (f *farmerRepository) Get(id string) (*model.Farmer, error) {
 }
 
 func (f *farmerRepository) Update(payload *model.Farmer) error {
-	result := f.db.Updates(payload)
-	if err := result.Error; err != nil {
-		return err
-	}
-	return nil
+	return f.db.Save(payload).Error
 }
 
 func (f *farmerRepository) Delete(id string) error {
@@ -95,7 +92,7 @@ func (f *farmerRepository) Paging(requestQueryParams dto.RequestQueryParams) ([]
 	if result != nil {
 		return nil, dto.Paging{}, result
 	}
-
+	
 	return farmers, common.Paginate(paginationQuery.Page, paginationQuery.Take, int(totalRows)), nil
 }
 

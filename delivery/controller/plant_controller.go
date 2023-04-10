@@ -52,7 +52,7 @@ func (p *PlantController) listHandler(c *gin.Context) {
 		return
 	}
 
-	limit, err := strconv.Atoi(c.DefaultQuery("limit", "20"))
+	limit, err := strconv.Atoi(c.DefaultQuery("limit", "5"))
 	if err != nil {
 		p.NewFailedSingleResponse(c, http.StatusBadRequest, "invalid limit number")
 		return
@@ -107,8 +107,8 @@ func (p *PlantController) deleteHandler(c *gin.Context) {
 }
 
 func (p *PlantController) searchHandler(c *gin.Context) {
-	name := c.Query("first_name")
-	filter := map[string]interface{}{"first_name": name}
+	name := c.Query("name")
+	filter := map[string]interface{}{"name": name}
 	customers, err := p.usecase.SearchBy(filter)
 	if err != nil {
 		p.NewFailedSingleResponse(c, http.StatusNotFound, err.Error())

@@ -17,9 +17,9 @@ type plantUseCase struct {
 	repo repository.PlantRepository
 }
 
-func (p *plantUseCase) Create(newPlant model.Plant) error {
-	return p.repo.Create(newPlant)
-}
+// func (p *plantUseCase) Create(newPlant model.Plant) error {
+// 	return p.repo.Create(newPlant)
+// }
 
 func (p *plantUseCase) SearchBy(by map[string]interface{}) ([]model.Plant, error) {
 	return p.repo.Search(by)
@@ -34,6 +34,17 @@ func (p *plantUseCase) FindById(id string) (*model.Plant, error) {
 }
 
 func (p *plantUseCase) SaveData(payload *model.Plant) error {
+	if err := payload.Validate(); err != nil {
+		return err
+	}
+
+	if payload.ID != "" {
+		_, err := p.FindById(payload.ID)
+		if err != nil {
+			return fmt.Errorf("Plant named %s not found!", payload.Name)
+		}
+	}
+	
 	return p.repo.Update(payload)
 }
 

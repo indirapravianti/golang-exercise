@@ -3,7 +3,7 @@ package usecase
 import "github.com/indirapravianti/model/dto"
 
 type BaseUseCase[T any] interface {
-	Create(newData T) error
+	// Create(newData T) error
 	SearchBy(by map[string]interface{}) ([]T, error)
 	FindAll() ([]T, error)
 	FindById(id string) (*T, error)
